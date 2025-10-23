@@ -13,8 +13,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.example.fl_system.R
 import com.example.fl_system.viewmodel.MainViewModel
 import java.time.LocalDate
 import java.time.YearMonth
@@ -23,10 +25,7 @@ import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun CalendarScreen(
-    viewModel: MainViewModel,
-    onDateSelected: (LocalDate) -> Unit
-) {
+fun CalendarScreen(viewModel: MainViewModel, onDateSelected: (LocalDate) -> Unit) {
     var currentMonth by remember { mutableStateOf(YearMonth.now()) }
     val monthlyEntries by viewModel.getEntriesForMonth(currentMonth).collectAsState(initial = emptyList())
     val predictedDate by viewModel.predictedPeriodDate.collectAsState()
@@ -35,7 +34,12 @@ fun CalendarScreen(
 
     Scaffold(
         topBar = {
-            TopAppBar(title = { Text("${currentMonth.year}年 ${currentMonth.month.getDisplayName(TextStyle.FULL, Locale.CHINA)}") })
+            val monthDisplayName = currentMonth.month.getDisplayName(TextStyle.FULL, Locale.getDefault())
+            TopAppBar(
+                title = {
+                    Text(stringResource(R.string.calendar_title_format, currentMonth.year, monthDisplayName))
+                }
+            )
         }
     ) { padding ->
         Column(modifier = Modifier.padding(padding)) {
@@ -45,9 +49,9 @@ fun CalendarScreen(
                     .padding(vertical = 8.dp),
                 horizontalArrangement = Arrangement.SpaceEvenly
             ) {
-                Button(onClick = { currentMonth = currentMonth.minusMonths(1) }) { Text("上一月") }
-                Button(onClick = { currentMonth = YearMonth.now() }) { Text("本月") }
-                Button(onClick = { currentMonth = currentMonth.plusMonths(1) }) { Text("下一月") }
+                Button(onClick = { currentMonth = currentMonth.minusMonths(1) }) { Text(stringResource(R.string.previous_month)) }
+                Button(onClick = { currentMonth = YearMonth.now() }) { Text(stringResource(R.string.this_month)) }
+                Button(onClick = { currentMonth = currentMonth.plusMonths(1) }) { Text(stringResource(R.string.next_month)) }
             }
 
             val daysInMonth = currentMonth.lengthOfMonth()
@@ -66,14 +70,9 @@ fun CalendarScreen(
                     val isToday = date.isEqual(LocalDate.now())
                     val entry = monthlyEntries.find { it.date == date }
                     val isMenstruation = entry?.isMenstruation == true
-
-
                     val isPredicted = predictedDate != null && date.isEqual(predictedDate)
-
                     val hasMemos = monthlyMemos.any { it.date == date }
-                    val anniversary = allAnniversaries.find { ann ->
-                        viewModel.getAnniversaryOccurrences(ann, date, date).isNotEmpty()
-                    }
+                    val anniversary = allAnniversaries.find { ann -> viewModel.getAnniversaryOccurrences(ann, date, date).isNotEmpty() }
 
                     val boxModifier = Modifier
                         .padding(2.dp)

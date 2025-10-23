@@ -1,3 +1,46 @@
 <resources>
     <string name="app_name">FL_system</string>
+
+    <!-- CalendarScreen -->
+    <string name="previous_month">上一月</string>
+    <string name="this_month">本月</string>
+    <string name="next_month">下一月</string>
+    <string name="calendar_title_format">%1$d年 %2$s</string>
+
+    <!-- DetailScreen -->
+    <string name="record_placeholder">记录...</string>
+    <string name="record_as_period">记录为经期</string>
+    <string name="save_record">保存记录</string>
+    <string name="record_saved_toast">记录已保存</string>
+    <string name="set_or_view_anniversary">设置/查看纪念日</string>
+    <string name="related_anniversaries">相关纪念日</string>
+    <string name="no_anniversaries_today">今天没有纪念日。</string>
+    <string name="memo_list">备忘录列表</string>
+    <string name="no_memos_today">今天没有备忘录。</string>
+    <string name="add_memo">添加备忘录</string>
+    <string name="delete_memo">删除备忘录</string>
+    <string name="anniversary_item_format">\'%1$s\' (始于 %2$s, 每 %3$d %4$s)</string>
+    <string name="delete_anniversary">删除纪念日</string>
+
+    <!-- AddMemoDialog -->
+    <string name="add_new_memo">添加新备忘录</string>
+    <string name="memo_content">备忘录内容</string>
+    <string name="select_reminder_time">选择提醒时间: %1$s</string>
+    <string name="confirm">确认</string>
+    <string name="cancel">取消</string>
+
+    <!-- AddAnniversaryDialog -->
+    <string name="set_anniversary">设置纪念日</string>
+    <string name="anniversary_name">纪念日名称</string>
+    <string name="every">每隔</string>
+    <string name="select_marker_color">选择标记颜色:</string>
+
+    <!-- Notification Messages -->
+    <string name="notification_channel_name">应用提醒</string>
+    <string name="notification_channel_description">用于显示备忘录和纪念日提醒</string>
+    <string name="memo_reminder_title">备忘录提醒</string>
+    <string name="anniversary_reminder_title">纪念日提醒</string>
+    <string name="anniversary_reminder_text">明天是 \'%1$s\' 纪念日！</string>
+    <string name="period_prediction_title">经期预测</string>
+    <string name="period_prediction_text">根据您的记录，明天可能是经期开始日哦。</string>
 </resources>

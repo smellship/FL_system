@@ -20,7 +20,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.example.fl_system.R
 import com.example.fl_system.data.Anniversary
 import com.example.fl_system.data.DayEntry
 import com.example.fl_system.data.Memo
@@ -38,13 +40,9 @@ fun DetailScreen(date: LocalDate, viewModel: MainViewModel, onBack: () -> Unit) 
     val dayEntry by viewModel.getEntryForDate(date).collectAsState()
     val memos by viewModel.getMemosForDate(date).collectAsState(initial = emptyList())
     val allAnniversaries by viewModel.allAnniversaries.collectAsState()
-
     val anniversariesOnThisDate = remember(allAnniversaries, date) {
-        allAnniversaries.filter { ann ->
-            viewModel.getAnniversaryOccurrences(ann, date, date).isNotEmpty()
-        }
+        allAnniversaries.filter { ann -> viewModel.getAnniversaryOccurrences(ann, date, date).isNotEmpty() }
     }
-
     var showMemoDialog by remember { mutableStateOf(false) }
     var showAnniversaryDialog by remember { mutableStateOf(false) }
 
@@ -53,7 +51,7 @@ fun DetailScreen(date: LocalDate, viewModel: MainViewModel, onBack: () -> Unit) 
         floatingActionButton = {
             if (!date.isBefore(LocalDate.now())) {
                 FloatingActionButton(onClick = { showMemoDialog = true }) {
-                    Icon(Icons.Default.Add, contentDescription = "添加备忘录")
+                    Icon(Icons.Default.Add, contentDescription = stringResource(R.string.add_memo))
                 }
             }
         }
@@ -74,23 +72,20 @@ fun DetailScreen(date: LocalDate, viewModel: MainViewModel, onBack: () -> Unit) 
             }
             item {
                 Button(onClick = { showAnniversaryDialog = true }, modifier = Modifier.fillMaxWidth()) {
-                    Text("设置/查看纪念日")
+                    Text(stringResource(R.string.set_or_view_anniversary))
                 }
             }
-            item { Text("相关纪念日", style = MaterialTheme.typography.titleMedium) }
+            item { Text(stringResource(R.string.related_anniversaries), style = MaterialTheme.typography.titleMedium) }
             if (anniversariesOnThisDate.isEmpty()) {
-                item { Text("今天没有纪念日。") }
+                item { Text(stringResource(R.string.no_anniversaries_today)) }
             } else {
                 items(anniversariesOnThisDate) { anniversary ->
-                    AnniversaryItem(
-                        anniversary = anniversary,
-                        onDelete = { viewModel.deleteAnniversary(anniversary) }
-                    )
+                    AnniversaryItem(anniversary = anniversary, onDelete = { viewModel.deleteAnniversary(anniversary) })
                 }
             }
-            item { Text("备忘录列表", style = MaterialTheme.typography.titleMedium) }
+            item { Text(stringResource(R.string.memo_list), style = MaterialTheme.typography.titleMedium) }
             if (memos.isEmpty()) {
-                item { Text("今天没有备忘录。") }
+                item { Text(stringResource(R.string.no_memos_today)) }
             } else {
                 items(memos) { memo ->
                     MemoItem(memo = memo, onDelete = { viewModel.deleteMemo(memo) })
@@ -118,20 +113,30 @@ fun DetailScreen(date: LocalDate, viewModel: MainViewModel, onBack: () -> Unit) 
 @Composable
 fun DayEntryEditor(initialEntry: DayEntry?, date: LocalDate, onSave: (String, Boolean) -> Unit) {
     val context = LocalContext.current
+    val savedToastText = stringResource(R.string.record_saved_toast)
     var content by remember(initialEntry) { mutableStateOf(initialEntry?.content ?: "") }
     var isMenstruation by remember(initialEntry) { mutableStateOf(initialEntry?.isMenstruation ?: false) }
+
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        OutlinedTextField(value = content, onValueChange = { content = it }, label = { Text("记录...") }, modifier = Modifier.fillMaxWidth().height(150.dp))
+        OutlinedTextField(
+            value = content,
+            onValueChange = { content = it },
+            label = { Text(stringResource(R.string.record_placeholder)) },
+            modifier = Modifier.fillMaxWidth().height(150.dp)
+        )
         if (!date.isAfter(LocalDate.now())) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Checkbox(checked = isMenstruation, onCheckedChange = { isMenstruation = it })
-                Text("记录为经期")
+                Text(stringResource(R.string.record_as_period))
             }
         }
-        Button(onClick = {
-            onSave(content, isMenstruation)
-            Toast.makeText(context, "记录已保存", Toast.LENGTH_SHORT).show()
-        }, modifier = Modifier.align(Alignment.End)) { Text("保存记录") }
+        Button(
+            onClick = {
+                onSave(content, isMenstruation)
+                Toast.makeText(context, savedToastText, Toast.LENGTH_SHORT).show()
+            },
+            modifier = Modifier.align(Alignment.End)
+        ) { Text(stringResource(R.string.save_record)) }
     }
 }
 
@@ -145,21 +150,26 @@ fun MemoItem(memo: Memo, onDelete: () -> Unit) {
                 val time = instant.atZone(ZoneId.systemDefault()).toLocalTime()
                 Text(time.format(DateTimeFormatter.ofPattern("HH:mm:ss")), style = MaterialTheme.typography.bodySmall)
             }
-            IconButton(onClick = onDelete) { Icon(Icons.Default.Delete, contentDescription = "删除备忘录") }
+            IconButton(onClick = onDelete) { Icon(Icons.Default.Delete, contentDescription = stringResource(R.string.delete_memo)) }
         }
     }
 }
 
 @Composable
 fun AnniversaryItem(anniversary: Anniversary, onDelete: () -> Unit) {
+    val anniversaryText = stringResource(
+        R.string.anniversary_item_format,
+        anniversary.title,
+        anniversary.startDate.toString(),
+        anniversary.periodValue,
+        anniversary.periodUnit.name
+    )
     Card(modifier = Modifier.fillMaxWidth()) {
         Row(modifier = Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(modifier = Modifier.size(24.dp).clip(CircleShape).background(Color(anniversary.color)))
             Spacer(modifier = Modifier.width(12.dp))
-            Text(text = "'${anniversary.title}' (始于 ${anniversary.startDate})", style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
-            IconButton(onClick = onDelete) {
-                Icon(Icons.Default.Delete, contentDescription = "删除纪念日")
-            }
+            Text(text = anniversaryText, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+            IconButton(onClick = onDelete) { Icon(Icons.Default.Delete, contentDescription = stringResource(R.string.delete_anniversary)) }
         }
     }
 }
@@ -169,13 +179,23 @@ fun AddMemoDialog(onDismiss: () -> Unit, onConfirm: (String, LocalTime) -> Unit)
     var text by remember { mutableStateOf("") }
     var time by remember { mutableStateOf(LocalTime.now()) }
     val context = LocalContext.current
+
     val timePickerDialog = TimePickerDialog(context, { _, hour, minute -> time = LocalTime.of(hour, minute, 0) }, time.hour, time.minute, true)
-    AlertDialog(onDismissRequest = onDismiss, title = { Text("添加新备忘录") }, text = {
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedTextField(value = text, onValueChange = { text = it }, label = { Text("备忘录内容") })
-            Button(onClick = { timePickerDialog.show() }) { Text("选择提醒时间: ${time.format(DateTimeFormatter.ofPattern("HH:mm"))}") }
-        }
-    }, confirmButton = { Button(onClick = { if (text.isNotBlank()) onConfirm(text, time) }, enabled = text.isNotBlank()) { Text("确认") } }, dismissButton = { Button(onClick = onDismiss) { Text("取消") } })
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.add_new_memo)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedTextField(value = text, onValueChange = { text = it }, label = { Text(stringResource(R.string.memo_content)) })
+                Button(onClick = { timePickerDialog.show() }) {
+                    Text(stringResource(R.string.select_reminder_time, time.format(DateTimeFormatter.ofPattern("HH:mm"))))
+                }
+            }
+        },
+        confirmButton = { Button(onClick = { if (text.isNotBlank()) onConfirm(text, time) }, enabled = text.isNotBlank()) { Text(stringResource(R.string.confirm)) } },
+        dismissButton = { Button(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } }
+    )
 }
 
 @Composable
@@ -185,20 +205,27 @@ fun AddAnniversaryDialog(onDismiss: () -> Unit, onConfirm: (String, Int, PeriodU
     var periodUnit by remember { mutableStateOf(PeriodUnit.YEAR) }
     val colors = listOf(Color.Blue, Color.Magenta, Color.Yellow, Color.Cyan)
     var selectedColor by remember { mutableStateOf(colors.first().toArgb()) }
-    AlertDialog(onDismissRequest = onDismiss, title = { Text("设置纪念日") }, text = {
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedTextField(value = title, onValueChange = { title = it }, label = { Text("纪念日名称") })
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("每隔 ")
-                OutlinedTextField(value = periodValue, onValueChange = { if (it.all(Char::isDigit)) periodValue = it }, modifier = Modifier.width(80.dp).padding(horizontal = 8.dp))
-                Text(periodUnit.name)
-            }
-            Text("选择标记颜色:")
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                colors.forEach { color ->
-                    Box(modifier = Modifier.size(32.dp).clip(CircleShape).background(color).clickable { selectedColor = color.toArgb() }.then(if (selectedColor == color.toArgb()) Modifier.border(2.dp, MaterialTheme.colorScheme.onSurface, CircleShape) else Modifier))
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.set_anniversary)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedTextField(value = title, onValueChange = { title = it }, label = { Text(stringResource(R.string.anniversary_name)) })
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(stringResource(R.string.every))
+                    OutlinedTextField(value = periodValue, onValueChange = { if (it.all(Char::isDigit)) periodValue = it }, modifier = Modifier.width(80.dp).padding(horizontal = 8.dp))
+                    Text(periodUnit.name)
+                }
+                Text(stringResource(R.string.select_marker_color))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    colors.forEach { color ->
+                        Box(modifier = Modifier.size(32.dp).clip(CircleShape).background(color).clickable { selectedColor = color.toArgb() }.then(if (selectedColor == color.toArgb()) Modifier.border(2.dp, MaterialTheme.colorScheme.onSurface, CircleShape) else Modifier))
+                    }
                 }
             }
-        }
-    }, confirmButton = { Button(onClick = { onConfirm(title, periodValue.toIntOrNull() ?: 1, periodUnit, selectedColor) }, enabled = title.isNotBlank() && (periodValue.toIntOrNull() ?: 0) > 0) { Text("确认") } }, dismissButton = { Button(onClick = onDismiss) { Text("取消") } })
+        },
+        confirmButton = { Button(onClick = { onConfirm(title, periodValue.toIntOrNull() ?: 1, periodUnit, selectedColor) }, enabled = title.isNotBlank() && (periodValue.toIntOrNull() ?: 0) > 0) { Text(stringResource(R.string.confirm)) } },
+        dismissButton = { Button(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } }
+    )
 }

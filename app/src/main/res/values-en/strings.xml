@@ -1,3 +1,36 @@
-<?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="app_name">FL-system</string>
+    <string name="previous_month">Prev</string>
+    <string name="this_month">This Month</string>
+    <string name="next_month">Next</string>
+    <string name="calendar_title_format">%2$s, %1$d</string>
+    <string name="record_placeholder">Record something...</string>
+    <string name="record_as_period">Record as period day</string>
+    <string name="save_record">Save Record</string>
+    <string name="record_saved_toast">Record saved</string>
+    <string name="set_or_view_anniversary">Set/View Anniversaries</string>
+    <string name="related_anniversaries">Related Anniversaries</string>
+    <string name="no_anniversaries_today">No anniversaries today.</string>
+    <string name="memo_list">Memos</string>
+    <string name="no_memos_today">No memos today.</string>
+    <string name="add_memo">Add Memo</string>
+    <string name="delete_memo">Delete Memo</string>
+    <string name="anniversary_item_format">\'%1$s\' (since %2$s, every %3$d %4$s)</string>
+    <string name="delete_anniversary">Delete Anniversary</string>
+    <string name="add_new_memo">Add New Memo</string>
+    <string name="memo_content">Memo content</string>
+    <string name="select_reminder_time">Reminder Time: %1$s</string>
+    <string name="confirm">Confirm</string>
+    <string name="cancel">Cancel</string>
+    <string name="set_anniversary">Set Anniversary</string>
+    <string name="anniversary_name">Anniversary Name</string>
+    <string name="every">Every</string>
+    <string name="select_marker_color">Select marker color:</string>
+    <string name="notification_channel_name">App Reminders</string>
+    <string name="notification_channel_description">For memo and anniversary reminders</string>
+    <string name="memo_reminder_title">Memo Reminder</string>
+    <string name="anniversary_reminder_title">Anniversary Reminder</string>
+    <string name="anniversary_reminder_text">Tomorrow is the \'%1$s\' anniversary!</string>
+    <string name="period_prediction_title">Period Prediction</string>
+    <string name="period_prediction_text">Based on your records, tomorrow might be the start of your period.</string>
 </resources>
