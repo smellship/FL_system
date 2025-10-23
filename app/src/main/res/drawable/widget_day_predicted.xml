@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="oval">
+    <!-- 定义一个带有30%透明度的红色，看起来就是淡红色 -->
+    <solid
+        android:color="#4DFF0000" />
+</shape>

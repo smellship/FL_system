@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="oval"> <!-- 定义形状为椭圆，因为宽高相等，所以是圆形 -->
+
+    <solid
+        android:color="#B3FF0000" /> <!-- 定义填充颜色，这里是带有70%透明度的红色 (ARGB: #B3是透明度) -->
+
+    <size
+        android:width="40dp"
+        android:height="40dp" /> <!-- 定义一个默认尺寸 -->
+</shape>
